@@ -53,6 +53,7 @@ label.r{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid v
 .club{background:#000;color:#fff;border:2px solid var(--yl);border-radius:18px;padding:14px;margin:0 0 14px;text-align:center;cursor:pointer}.club b{color:var(--yl);font-size:19px}.club .n{font-size:22px;font-weight:700;margin:6px 0;color:#fff}.club small{color:#b9a9a9}.club .cta{display:inline-block;margin-top:10px;background:#ffc933;color:#1d1400;font-weight:700;border-radius:20px;padding:9px 18px}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
 .ok{text-align:center}.ok img{width:140px;height:140px;border-radius:50%}
+.extra-row{margin:-4px 0 10px 22px;padding:8px 12px}.extra-row .ds{margin:2px 0 0}.extra-row .pr{gap:5px;flex:none}.extra-row .q .add{background:var(--ac);color:var(--acx);width:32px;height:32px}.extra-row .add:disabled{opacity:.42;cursor:default}
 </style></head>
 <body><div class="w" id="app"></div><div class="bar" id="bar"></div>
 <script>
@@ -88,11 +89,12 @@ var days=[],t=new Date(),OPEN=[4,5,6,0];
 for(var i=0;days.length<8&&i<40;i++){var x=new Date(t);x.setDate(t.getDate()+i);if(OPEN.indexOf(x.getDay())<0)continue;if(i===0&&t.getHours()*60+t.getMinutes()>1285)continue;days.push(x)}
 function isToday(d){return key(days[d])===key(new Date())}
 function past(d,s){if(!isToday(d))return false;var p=SL[s].split(":"),n=new Date();return (+p[0]*60+ +p[1])<n.getHours()*60+n.getMinutes()+20}
-var COUNTS={},LOAD="loading",NORMAL=false;
+var COUNTS={},LOAD="loading",NORMAL=false,DEMO=new URLSearchParams(location.search).get("prova")==="1";
 function booked(d,s){var c=COUNTS[key(days[d])];return c?(c[SL[s]]||0):0}
 function dayTot(d){var c=COUNTS[key(days[d])];return c?(c._t||0):0}
-function call(fn,arg){return new Promise(function(res,rej){if(window.google&&google.script&&google.script.run){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);if(arg===undefined)r[fn]();else r[fn](arg)}else if(API.indexOf("http")===0){(fn==="apiCounts"?fetch(API+"?action=counts&_="+Date.now()):fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,arg:arg})})).then(function(r){return r.json()}).then(res,rej)}else rej("nocfg")})}
+function call(fn,arg){if(DEMO)return Promise.reject("demo");return new Promise(function(res,rej){if(window.google&&google.script&&google.script.run){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);if(arg===undefined)r[fn]();else r[fn](arg)}else if(API.indexOf("http")===0){(fn==="apiCounts"?fetch(API+"?action=counts&_="+Date.now()):fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,arg:arg})})).then(function(r){return r.json()}).then(res,rej)}else rej("nocfg")})}
 function loadCounts(){
+ if(DEMO){COUNTS={};NORMAL=false;LOAD="ok";if(S.step==="pick")R();return}
  if(!(window.google&&google.script&&google.script.run)&&API.indexOf("http")!==0){LOAD="nocfg";R();return}
  call("apiClub").then(function(c){S.club=c;if(S.step==="pick")R()}).catch(function(){});call("apiCounts").then(function(j){COUNTS=j.counts||{};NORMAL=j.ordiniNormali===true;LOAD="ok";if(S.step==="pick")R()}).catch(function(){if(LOAD!=="ok"){LOAD="err";R()}})}
 function retry(){LOAD="loading";R();loadCounts()}
@@ -101,7 +103,7 @@ function doppioQty(cart,id){return Math.min(cart[id]||0,cart["d"+id]||0)}
 function isDoppio(id){return [3,4,5,6].indexOf(id)>=0}
 function changeQty(cart,id,v){cart[id]=Math.max(0,(cart[id]||0)+v);if(isDoppio(id))cart["d"+id]=doppioQty(cart,id)}
 function changeDouble(id,v,vip){if(vip)csv();var c=vip?S.vcart:S.cart;if(!isDoppio(id))return;c["d"+id]=Math.max(0,Math.min(c[id]||0,doppioQty(c,id)+v));R()}
-function doubleBox(m,cart,vip){var n=cart[m.id]||0;if(!isDoppio(m.id)||!n)return "";var d=doppioQty(cart,m.id),arg=vip?"true":"false";return '<div class="ds" style="margin:8px 0 0;color:var(--tx)"><b>Doppio pollo + €2,00</b><div class="q" style="margin-top:5px"><button type="button" aria-label="Togli doppio pollo" '+(!d?'disabled':'')+' onclick="changeDouble('+m.id+',-1,'+arg+')">−</button><b>'+d+' / '+n+'</b><button type="button" aria-label="Aggiungi doppio pollo" '+(d>=n?'disabled':'')+' onclick="changeDouble('+m.id+',1,'+arg+')">+</button></div></div>'}
+function doubleBox(m,cart,vip){if(!isDoppio(m.id))return "";var n=cart[m.id]||0,d=doppioQty(cart,m.id),arg=vip?"true":"false",off=d>=n?' disabled aria-disabled="true"':'';return '<div class="m extra-row"><div><b>Doppio pollo</b><div class="ds">'+(!n?'Aggiungi prima '+m.n:d>=n?'Massimo raggiunto':'Extra per '+m.n)+'</div></div><div class="pr"><b>+ €2,00</b>'+(d?'<div class="q"><button type="button" aria-label="Togli doppio pollo" onclick="changeDouble('+m.id+',-1,'+arg+')">−</button><b>'+d+'</b><button type="button" class="add" aria-label="Aggiungi doppio pollo"'+off+' onclick="changeDouble('+m.id+',1,'+arg+')">+</button></div>':'<button type="button" class="add" aria-label="Aggiungi doppio pollo"'+off+' onclick="changeDouble('+m.id+',1,'+arg+')">+</button>')+'</div></div>'}
 function cartTotal(cart){var n=0;MENU.forEach(function(m){n+=(cart[m.id]||0)*m.p+2*doppioQty(cart,m.id)});return n}
 function cartQty(cart){var n=0;MENU.forEach(function(m){n+=cart[m.id]||0});return n}
 function cartItems(cart){return MENU.filter(function(m){return cart[m.id]}).map(function(m){return {id:m.id,q:cart[m.id],d:doppioQty(cart,m.id)}})}
@@ -113,7 +115,7 @@ function togg(k){S.ex[k]=!S.ex[k];R()}
 function pick(d){S.d=d;S.s=null;S.err="";R()}
 function slot(s){S.s=s;S.err="";R()}
 function add(id,v){changeQty(S.cart,id,v);R()}
-function go(st){S.step=st;window.scrollTo(0,0);R();if(st==="checkout"&&normTel(S.tel).length>=8)cardLookup()}
+function go(st){S.step=st;window.scrollTo(0,0);R();if(!DEMO&&st==="checkout"&&normTel(S.tel).length>=8)cardLookup()}
 function sv(){var a=document.getElementById("nm");if(a){S.name=a.value;S.tel=document.getElementById("tl").value;S.note=document.getElementById("nt").value;var e=document.getElementById("em");if(e)S.email=e.value}}
 function copyTxt(txt,id){var b=document.getElementById(id);function ok(){if(b)b.textContent="Copiato ✓"}try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){})}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);ok()}}catch(e){}}
 function copyIban(){copyTxt((S.res&&S.res.iban)||IBAN,"cpi")}
@@ -133,7 +135,7 @@ function normTel(t){var d=String(t||"").replace(/\D/g,"");if(d.indexOf("0039")==
 function burgersN(){var n=0;MENU.forEach(function(m){if(m.b)n+=S.cart[m.id]||0});return n}
 function disc(){var a=S.card&&S.card.available>0&&burgersN()>0?S.card.value:0,v=S.card&&S.card.vip&&S.card.vip.available?Math.round(tot()*10)/100:0;return Math.max(a,v)}
 function due(){return Math.max(0,tot()-disc())}
-function cardLookup(){var k=normTel(S.tel);if(k.length<8){S.card=null;R();return}call("apiCard",k).then(function(j){S.card=j&&j.ok?j:null;R()}).catch(function(){})}
+function cardLookup(){if(DEMO)return;var k=normTel(S.tel);if(k.length<8){S.card=null;R();return}call("apiCard",k).then(function(j){S.card=j&&j.ok?j:null;R()}).catch(function(){})}
 function showCard(){var el=document.getElementById("ct");if(el)S.ctel=el.value;var k=normTel(S.ctel);if(k.length<8){S.cardView={ok:false};R();return}S.cardView="load";R();call("apiCard",k).then(function(j){S.cardView=j;R()}).catch(function(){S.cardView={ok:false};R()})}
 var PRIV="Informativa privacy: nome, telefono ed email servono solo a gestire il tuo ordine e le comunicazioni sul ritiro. Non vengono ceduti a terzi.";
 function csv(){var a=document.getElementById("cn");if(a){S.cn=a.value;S.cp=document.getElementById("cp2").value;S.ce=document.getElementById("ce").value;S.ck=document.getElementById("ck").checked}}
@@ -156,6 +158,7 @@ function clubPoll(){if(!S.cres||S.step!=="clubpay")return;call("apiStatus",S.cre
 function clubTick1(){clubTick();if(++CT%10===0)clubPoll()}
 function reset(){S.arr=0;S.arrErr=0;S.s=null;S.cart={};S.res=null;S.err="";S.cerr="";go("pick");loadCounts();if(normTel(S.tel).length>=8)cardLookup()}
 function submit(){
+ if(DEMO){if(!okAlloc()||!qty())return;sv();go("demodone");return}
  if(S.busy||!NORMAL||!okAlloc())return;
  sv();var nm=S.name.trim(),tl=S.tel.trim();
  if(!nm||!tl||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim())){S.cerr="Inserisci nome, telefono ed email valida per continuare";R();return}
@@ -164,7 +167,7 @@ function submit(){
  call("apiOrder",JSON.stringify(body)).then(function(j){
   S.busy=0;
   if(j&&j.ok){S.res=j;S.code=j.code;S.st=null;go("done");refreshArrivalStatus();loadCounts();return}
-  var m={ORDINI_SOSPESI:"Gli ordini normali non sono ancora disponibili.",EXTRA:"Controlla le quantità del doppio pollo.",SLOT_FULL:"Questa fascia si è appena esaurita: scegli un altro orario.",DAY_FULL:"Gli ordini per questo giorno sono esauriti.",PAST:"Questo orario non è più disponibile: scegli un altro orario.",CLOSED:"Quel giorno siamo chiusi.",NO_ROOM:"Non ci sono abbastanza posti a partire da quell’orario: scegli un orario più presto.",DAY_SHORT:"Per questo giorno non restano abbastanza posti per tutti i burger dell’ordine."};
+  var m={ORDINI_SOSPESI:"Non è possibile completare questa operazione.",EXTRA:"Controlla le quantità del doppio pollo.",SLOT_FULL:"Questa fascia si è appena esaurita: scegli un altro orario.",DAY_FULL:"Gli ordini per questo giorno sono esauriti.",PAST:"Questo orario non è più disponibile: scegli un altro orario.",CLOSED:"Quel giorno siamo chiusi.",NO_ROOM:"Non ci sono abbastanza posti a partire da quell’orario: scegli un orario più presto.",DAY_SHORT:"Per questo giorno non restano abbastanza posti per tutti i burger dell’ordine."};
   S.err=m[j&&j.error]||"Non è stato possibile inviare l’ordine. Riprova.";S.s=null;S.step="pick";window.scrollTo(0,0);loadCounts();R()
  }).catch(function(){S.busy=0;S.cerr="Connessione non riuscita: riprova tra poco.";R()})}
 function R(){
@@ -175,7 +178,6 @@ if(S.step==="pick"){
  if(LOAD!=="ok"){
   h+='<div class="card"><div class="cb">'+(LOAD==="loading"?'Carico le disponibilità…':LOAD==="nocfg"?'Gli ordini non sono ancora attivi.':'Non riesco a caricare le disponibilità.<br><br><button class="btn" onclick="retry()">Riprova</button>')+'</div></div>';
   b.style.display="none";a.innerHTML=h;return}
- if(!NORMAL)h+='<div class="alert">Gli ordini normali non sono ancora disponibili.</div>';
  var tt=dayTot(S.d),sold=tt>=DAYMAX,rem=DAYMAX-tt,td=isToday(S.d),st=sold?["Sold out","y"]:rem<=12?["Ultimi posti",""]:["Ritiro disponibile",""];
  h+='<div class="strip">';
  days.forEach(function(x,i){h+='<button class="d'+(i===S.d?" on":"")+'" onclick="pick('+i+')"><b>'+GN[x.getDay()]+'</b><span>'+x.getDate()+'</span></button>'});
@@ -185,17 +187,19 @@ if(S.step==="pick"){
   h+='<div class="g">';SL.forEach(function(s,i){var full=booked(S.d,i)>=CAP;h+='<button class="s'+(S.s===i?" on":"")+'" '+(full||past(S.d,i)?"disabled":"")+' onclick="slot('+i+')">'+s+(full?'<small>esaurito</small>':'')+'</button>'});h+='</div>';
   h+='<p class="note" style="margin:6px 0 0">Ogni fascia da 15 minuti prepara al massimo 8 burger.</p><h2>Menu</h2>'+ALERT+'<div class="mut" style="font-size:12px;margin-bottom:8px">Tocca un allergene per evidenziare i piatti che lo contengono</div><div class="f">';
   Object.keys(AL).forEach(function(k){h+='<button class="chip'+(S.ex[k]?' on':'')+'" onclick="togg(\''+k+'\')">'+AL[k][0]+' '+AL[k][1]+'</button>'});h+='</div>';
-  ["Starter","Burger","Menù Combo","Bibite"].forEach(function(c){h+='<h3>'+c+'</h3>'+(CATIMG[c]?'<img class="cat" src="'+CATIMG[c]+'" alt="'+c+'">':'');var sh=0;MENU.filter(function(m){return m.c===c}).forEach(function(m){if(m.s&&!sh){sh=1;h+='<h3 style="font-size:12px;margin-top:10px">Salse · €0,50 l’una</h3>'}var bad=m.a.some(function(k){return S.ex[k]}),trb=(m.t||[]).some(function(k){return S.ex[k]}),n=S.cart[m.id]||0;h+='<div class="dish'+(bad||trb?' bad':'')+(m.s?' sm':'')+'">'+(m.i?'<img class="ph'+(m.ct?' c':'')+'" src="'+m.i+'" alt="'+m.n+'">':'<div class="ic">'+m.e+'</div>')+'<div class="inf"><b>'+m.n+'</b><div class="ds">'+m.d+'</div><div class="al">'+(m.a.length?m.a.map(function(k){return '<span class="'+(S.ex[k]?'hit':'')+'">'+AL[k][0]+' '+AL[k][1]+'</span>'}).join(''):'<span>Senza allergeni dichiarati</span>')+'</div>'+(m.t&&m.t.length?'<div class="ds" style="margin:6px 0 0;font-size:11px">Possibili tracce: '+m.t.map(function(k){return AL[k][1]}).join(', ')+'</div>':'')+(bad?'<div class="warn">⚠ Contiene un allergene selezionato</div>':trb?'<div class="warn">⚠ Possibili tracce di un allergene selezionato</div>':'')+doubleBox(m,S.cart,false)+'</div><div class="pr">€'+eur(m.p)+(n?'<div class="q"><button onclick="add('+m.id+',-1)">−</button><b>'+n+'</b><button onclick="add('+m.id+',1)">+</button></div>':'<button class="add" onclick="add('+m.id+',1)">+</button>')+'</div></div>'})});
+  ["Starter","Burger","Menù Combo","Bibite"].forEach(function(c){h+='<h3>'+c+'</h3>'+(CATIMG[c]?'<img class="cat" src="'+CATIMG[c]+'" alt="'+c+'">':'');var sh=0;MENU.filter(function(m){return m.c===c}).forEach(function(m){if(m.s&&!sh){sh=1;h+='<h3 style="font-size:12px;margin-top:10px">Salse · €0,50 l’una</h3>'}var bad=m.a.some(function(k){return S.ex[k]}),trb=(m.t||[]).some(function(k){return S.ex[k]}),n=S.cart[m.id]||0;h+='<div class="dish'+(bad||trb?' bad':'')+(m.s?' sm':'')+'">'+(m.i?'<img class="ph'+(m.ct?' c':'')+'" src="'+m.i+'" alt="'+m.n+'">':'<div class="ic">'+m.e+'</div>')+'<div class="inf"><b>'+m.n+'</b><div class="ds">'+m.d+'</div><div class="al">'+(m.a.length?m.a.map(function(k){return '<span class="'+(S.ex[k]?'hit':'')+'">'+AL[k][0]+' '+AL[k][1]+'</span>'}).join(''):'<span>Senza allergeni dichiarati</span>')+'</div>'+(m.t&&m.t.length?'<div class="ds" style="margin:6px 0 0;font-size:11px">Possibili tracce: '+m.t.map(function(k){return AL[k][1]}).join(', ')+'</div>':'')+(bad?'<div class="warn">⚠ Contiene un allergene selezionato</div>':trb?'<div class="warn">⚠ Possibili tracce di un allergene selezionato</div>':'')+'</div><div class="pr">€'+eur(m.p)+(n?'<div class="q"><button onclick="add('+m.id+',-1)">−</button><b>'+n+'</b><button onclick="add('+m.id+',1)">+</button></div>':'<button class="add" onclick="add('+m.id+',1)">+</button>')+'</div></div>'+doubleBox(m,S.cart,false)})});
  }
- var ok=NORMAL&&!sold&&S.s!==null&&qty()>0&&okAlloc();
+ var ok=(NORMAL||DEMO)&&!sold&&S.s!==null&&qty()>0&&okAlloc();
  b.innerHTML='<div><div><b>€'+eur(due())+'</b><div class="mut" style="font-size:12px">'+whenLbl()+'</div></div><button class="btn p" '+(ok?"":"disabled")+' onclick="go(\'checkout\')">Continua</button></div>';
 }else if(S.step==="checkout"){
  var td2=isToday(S.d);
  h+=HD+'<h2>Riepilogo</h2><p class="sub" style="text-align:left;margin-top:0">Ritiro '+dl(S.d)+' alle '+(okAlloc()?curAlloc().pickup:SL[S.s])+'</p>';
  MENU.forEach(function(m){h+=cartSummary(S.cart,m)});
- if(disc()>0)h+='<div class="m"><div>🎁 Sconto applicato (tessera / Club)</div><b>−€'+eur(disc())+'</b></div>';if(S.card&&S.card.available>0&&burgersN()===0)h+='<div class="alert">🎁 Hai un burger gratis: aggiungi un burger o una combo per usarlo.</div>';h+=(td2?'<h2>Come vuoi pagare?</h2><label class="r"><input type="radio" name="pay" '+(S.pay!=="bonifico"?"checked":"")+' onchange="S.pay=\'contanti\'"> 💶 Contanti al ritiro</label><label class="r"><input type="radio" name="pay" '+(S.pay==="bonifico"?"checked":"")+' onchange="S.pay=\'bonifico\'"> 🏦 Bonifico istantaneo (dopo l’invio vedrai IBAN, importo e causale)</label>':'<div class="alert" style="margin-top:12px">🏦 Prenotazione anticipata: serve il pagamento con bonifico istantaneo. Dopo l’invio vedrai IBAN, importo e causale.</div>');
+ if(disc()>0)h+='<div class="m"><div>🎁 Sconto applicato (tessera / Club)</div><b>−€'+eur(disc())+'</b></div>';if(S.card&&S.card.available>0&&burgersN()===0)h+='<div class="alert">🎁 Hai un burger gratis: aggiungi un burger o una combo per usarlo.</div>';if(!DEMO)h+=(td2?'<h2>Come vuoi pagare?</h2><label class="r"><input type="radio" name="pay" '+(S.pay!=="bonifico"?"checked":"")+' onchange="S.pay=\'contanti\'"> 💶 Contanti al ritiro</label><label class="r"><input type="radio" name="pay" '+(S.pay==="bonifico"?"checked":"")+' onchange="S.pay=\'bonifico\'"> 🏦 Bonifico istantaneo (dopo l’invio vedrai IBAN, importo e causale)</label>':'<div class="alert" style="margin-top:12px">🏦 Prenotazione anticipata: serve il pagamento con bonifico istantaneo. Dopo l’invio vedrai IBAN, importo e causale.</div>');
  h+=allocBox()+ALERT+'<h2>I tuoi dati</h2>'+(S.cerr?'<p class="warn">'+esc(S.cerr)+'</p>':'')+'<input type="text" id="nm" placeholder="Nome" value="'+esc(S.name)+'"><input type="tel" id="tl" onchange="sv();cardLookup()" placeholder="Telefono" value="'+esc(S.tel)+'"><input type="email" id="em" placeholder="Email (ti avvisiamo quando l’ordine è pronto)" required value="'+esc(S.email)+'"><textarea id="nt" rows="2" placeholder="Note: bibita per le combo, acqua nat/frizz, allergie…">'+esc(S.note)+'</textarea>';
- b.innerHTML='<div><button class="btn" onclick="go(\'pick\')">Indietro</button><button class="btn p" '+(S.busy||!NORMAL||!okAlloc()?"disabled":"")+' onclick="submit()">'+(S.busy?"Invio…":"Conferma · €"+eur(due()))+'</button></div>';
+ b.innerHTML='<div><button class="btn" onclick="go(\'pick\')">Indietro</button><button class="btn p" '+(S.busy||(!NORMAL&&!DEMO)||!okAlloc()?"disabled":"")+' onclick="submit()">'+(DEMO?"Simula conferma · €"+eur(due()):S.busy?"Invio…":"Conferma · €"+eur(due()))+'</button></div>';
+}else if(S.step==="demodone"&&DEMO){
+ h+=HD+'<h2>Prova completata ✓</h2><p class="sub">Nessun ordine registrato. Nessun pagamento richiesto.</p>';MENU.forEach(function(m){h+=cartSummary(S.cart,m)});h+='<div class="alert">Totale simulato: <b>€'+eur(due())+'</b></div>';b.innerHTML='<div><button class="btn p" onclick="reset()">Nuova prova</button></div>';
 }else if(S.step==="club"){
  var c=S.club||{};if(!S.cd&&c.date&&c.date.length)S.cd=c.date[0];
  h+=HD+'<h2>HERMANOS FIRST BITE CLUB</h2><p class="sub" style="text-align:left;margin-top:0">I PRIMI HANNO QUALCOSA IN PIÙ.</p>';
@@ -212,7 +216,7 @@ if(S.step==="pick"){
    h+='<h2>Giorno di ritiro</h2><div class="f">'+(c.date||[]).map(function(d){return '<button class="chip'+(S.cd===d?' on':'')+'" onclick="vday(\''+d+'\')">'+fmtD(d)+'</button>'}).join('')+'</div>';
    var dayc=COUNTS[S.cd]||{};h+='<h2>Orario</h2><div class="g">'+SL.map(function(t,i){var full=(dayc[t]||0)>=CAP;return '<button class="s'+(S.cs===i?' on':'')+'" '+(full?'disabled':'')+' onclick="vslot('+i+')">'+t+(full?'<small>esaurito</small>':'')+'</button>'}).join('')+'</div>';
    h+='<h2>Scegli dal menu</h2>';
-   MENU.forEach(function(m){var n=S.vcart[m.id]||0;h+='<div class="m"><div><b>'+m.n+'</b> · €'+eur(m.p)+'<div class="ds" style="margin:2px 0 0;font-size:12px">'+(m.a.length?m.a.map(function(k){return AL[k][0]}).join(' '):'senza allergeni dichiarati')+'</div>'+doubleBox(m,S.vcart,true)+'</div><div class="q"><button onclick="vadd('+m.id+',-1)">−</button><b>'+n+'</b><button onclick="vadd('+m.id+',1)">+</button></div></div>'});
+   MENU.forEach(function(m){var n=S.vcart[m.id]||0;h+='<div class="m"><div><b>'+m.n+'</b> · €'+eur(m.p)+'<div class="ds" style="margin:2px 0 0;font-size:12px">'+(m.a.length?m.a.map(function(k){return AL[k][0]}).join(' '):'senza allergeni dichiarati')+'</div>'+'</div><div class="q"><button onclick="vadd('+m.id+',-1)">−</button><b>'+n+'</b><button onclick="vadd('+m.id+',1)">+</button></div></div>'+doubleBox(m,S.vcart,true)});
    h+='<p class="note" style="text-align:left">Allergeni: '+Object.keys(AL).map(function(k){return AL[k][0]+' '+AL[k][1]}).join(' · ')+'</p>'+ALERT;
    if(vcombos()>0)h+='<div class="alert">🍗 Con la tua combo: <b>2 Chicken Wings in omaggio</b></div>';
    h+='<h2>I tuoi dati</h2><input type="text" id="cn" placeholder="Nome" value="'+esc(S.cn)+'"><input type="tel" id="cp2" placeholder="Telefono" value="'+esc(S.cp)+'"><input type="email" id="ce" placeholder="Email" value="'+esc(S.ce)+'">';
@@ -248,6 +252,6 @@ if(S.step==="pick"){
  else{h+='<div class="alert">💶 Paga €'+eur(r.total)+' in contanti al ritiro.</div>'}
  h+='<div class="alert" style="text-align:left">📍 <b>Dove ritirare</b><br>'+esc(r.indirizzo||ADDR)+'</div>';h+=((S.st&&S.st.ok&&["Annullato","Ritirato","Rimborsato"].indexOf(S.st.stato)>=0)?"":arrBox(!!(S.st&&S.st.ok&&S.st.canArrive)));h+='<p><a class="btn" style="display:inline-block;text-decoration:none" href="https://ig.me/m/'+IG+'" target="_blank" rel="noopener">Scrivici su Instagram</a></p><p><button class="btn p" onclick="reset()">Nuovo ordine</button></p></div>';
 }
-a.innerHTML=h+'<p class="note" style="opacity:.5">v12-club</p>'}
+a.innerHTML=(DEMO?'<div class="alert" style="text-align:center"><b>MODALITÀ PROVA</b> · nessun ordine reale</div>':'')+h+'<p class="note" style="opacity:.5">v12.1-club</p>'}
 R();loadCounts();setInterval(clubTick1,1000);setInterval(function(){if(S.step==="pick"&&LOAD==="ok")loadCounts();if((S.step==="done"||S.step==="status"||S.step==="clubok")&&S.code&&S.st!=="load"){refreshArrivalStatus()}},20000);
 </script></body></html>
