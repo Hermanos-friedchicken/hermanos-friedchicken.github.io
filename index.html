@@ -89,7 +89,7 @@ var days=[],t=new Date(),OPEN=[4,5,6,0];
 for(var i=0;days.length<8&&i<40;i++){var x=new Date(t);x.setDate(t.getDate()+i);if(OPEN.indexOf(x.getDay())<0)continue;if(i===0&&t.getHours()*60+t.getMinutes()>1285)continue;days.push(x)}
 function isToday(d){return key(days[d])===key(new Date())}
 function past(d,s){if(!isToday(d))return false;var p=SL[s].split(":"),n=new Date();return (+p[0]*60+ +p[1])<n.getHours()*60+n.getMinutes()+20}
-var COUNTS={},LOAD="loading",NORMAL=false,COOKIE_PROMO={enabled:true,start:"2026-12-24",end:"2026-12-27"};
+var COUNTS={},LOAD="loading",NORMAL=false,COOKIE_PROMO={enabled:false,start:"2026-12-24",end:"2026-12-27"};
 function cookiePromoActiveForDate(d){return !!(COOKIE_PROMO&&COOKIE_PROMO.enabled&&d>=COOKIE_PROMO.start&&d<=COOKIE_PROMO.end)}
 function cookiePromoBanner(){var today=key(new Date());if(!COOKIE_PROMO.enabled||today>COOKIE_PROMO.end)return "";return '<div class="alert" style="margin:10px 0 14px;text-align:center"><b>🍪 PROMO COOKIES</b><br>Dal 24 al 27 dicembre, per ogni burger ordinato ricevi un cookie in omaggio!</div>'}
 function booked(d,s){var c=COUNTS[key(days[d])];return c?(c[SL[s]]||0):0}
