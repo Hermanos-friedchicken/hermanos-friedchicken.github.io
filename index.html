@@ -89,7 +89,9 @@ var days=[],t=new Date(),OPEN=[4,5,6,0];
 for(var i=0;days.length<8&&i<40;i++){var x=new Date(t);x.setDate(t.getDate()+i);if(OPEN.indexOf(x.getDay())<0)continue;if(i===0&&t.getHours()*60+t.getMinutes()>1285)continue;days.push(x)}
 function isToday(d){return key(days[d])===key(new Date())}
 function past(d,s){if(!isToday(d))return false;var p=SL[s].split(":"),n=new Date();return (+p[0]*60+ +p[1])<n.getHours()*60+n.getMinutes()+20}
-var COUNTS={},LOAD="loading",NORMAL=false;
+var COUNTS={},LOAD="loading",NORMAL=false,COOKIE_PROMO={enabled:true,start:"2026-12-24",end:"2026-12-27"};
+function cookiePromoActiveForDate(d){return !!(COOKIE_PROMO&&COOKIE_PROMO.enabled&&d>=COOKIE_PROMO.start&&d<=COOKIE_PROMO.end)}
+function cookiePromoBanner(){var today=key(new Date());if(!COOKIE_PROMO.enabled||today>COOKIE_PROMO.end)return "";return '<div class="alert" style="margin:10px 0 14px;text-align:center"><b>🍪 PROMO COOKIES</b><br>Dal 24 al 27 dicembre, per ogni burger ordinato ricevi un cookie in omaggio!</div>'}
 function booked(d,s){var c=COUNTS[key(days[d])];return c?(c[SL[s]]||0):0}
 function dayTot(d){var c=COUNTS[key(days[d])];return c?(c._t||0):0}
 function dayLeft(d){var c=COUNTS[key(days[d])]||{};return Math.max(0,Number.isInteger(c._productionRemaining)?c._productionRemaining:Number.isInteger(c._remaining)?c._remaining:DAYMAX-(c._t||0))}
@@ -103,7 +105,7 @@ function stockMsg(j){var names={tenders:"Chicken Tenders",wings:"Chicken Wings",
 function call(fn,arg){return new Promise(function(res,rej){if(window.google&&google.script&&google.script.run){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);if(arg===undefined)r[fn]();else r[fn](arg)}else if(API.indexOf("http")===0){(fn==="apiCounts"?fetch(API+"?action=counts&_="+Date.now()):fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,arg:arg})})).then(function(r){return r.json()}).then(res,rej)}else rej("nocfg")})}
 function loadCounts(){
  if(!(window.google&&google.script&&google.script.run)&&API.indexOf("http")!==0){LOAD="nocfg";R();return}
- call("apiClub").then(function(c){S.club=c;if(S.step==="pick")R()}).catch(function(){});call("apiCounts").then(function(j){COUNTS=j.counts||{};NORMAL=j.ordiniNormali===true;LOAD="ok";if(S.step==="pick")R()}).catch(function(){if(LOAD!=="ok"){LOAD="err";R()}})}
+ call("apiClub").then(function(c){S.club=c;if(S.step==="pick")R()}).catch(function(){});call("apiCounts").then(function(j){COUNTS=j.counts||{};NORMAL=j.ordiniNormali===true;COOKIE_PROMO=j.cookiePromo||COOKIE_PROMO;LOAD="ok";if(S.step==="pick")R()}).catch(function(){if(LOAD!=="ok"){LOAD="err";R()}})}
 function retry(){LOAD="loading";R();loadCounts()}
 var S={invite:"",inviteOK:false,inviteBusy:false,inviteErr:"",club:null,vcart:{},cd:"",cs:null,cn:"",cp:"",ce:"",ck:false,copen:false,cres:null,cerr:"",cbusy:0,cok:null,pay:"contanti",email:"",note:"",ex:{},d:0,s:null,cart:{},step:"pick",name:"",tel:"",busy:0,err:"",cerr:"",res:null,code:"",st:null};
 var ORDER_CODES_KEY="hermanos_order_codes_v1";
@@ -162,6 +164,7 @@ function arrBox(show){if(S.arr===S.code||(S.st&&S.st.ok&&S.st.arrived))return '<
 function arrived(){if(S.arrBusy||!S.code)return;var code=S.code;S.arrBusy=1;S.arrErr=0;R();call("apiArrived",code).then(function(j){S.arrBusy=0;if(j&&j.ok)S.arr=code;else S.arrErr=1;R()}).catch(function(){S.arrBusy=0;S.arrErr=1;R()})}
 function normTel(t){var d=String(t||"").replace(/\D/g,"");if(d.indexOf("0039")===0)d=d.slice(4);else if(d.length>10&&d.indexOf("39")===0)d=d.slice(2);return d}
 function burgersN(){var n=0;MENU.forEach(function(m){if(m.b)n+=S.cart[m.id]||0});return n}
+function promoCookiesForSelectedDate(){return cookiePromoActiveForDate(key(days[S.d]))?burgersN():0}
 function disc(){var a=S.card&&S.card.available>0&&burgersN()>0?S.card.value:0,v=S.card&&S.card.vip&&S.card.vip.available?Math.round(tot()*10)/100:0;return Math.max(a,v)}
 function due(){return Math.max(0,tot()-disc())}
 function cardLookup(){var k=normTel(S.tel);if(k.length<8){S.card=null;R();return}call("apiCard",k).then(function(j){S.card=j&&j.ok?j:null;R()}).catch(function(){})}
@@ -201,7 +204,7 @@ function submit(){
 function R(){
 var a=document.getElementById("app"),b=document.getElementById("bar"),h="",HD='<div class="hd"><img src="'+LOGO+'" alt="Hermanos Fried Chicken"></div>';b.style.display="block";
 if(S.step==="pick"){
- h+=HD+'<p class="sub">Ritiro da giovedì a domenica, 19:00–22:00 · scegli giorno e orario, poi i piatti</p><p class="note" style="margin:-6px 0 12px"><a href="#" onclick="S.st=null;go(\'status\');return false" style="color:var(--yl)">Hai già ordinato? Controlla il tuo ordine</a> · <a href="#" onclick="go(\'card\');return false" style="color:var(--yl)">🎟️ La tua tessera</a></p><p class="note" style="margin:-8px 0 12px">Ogni 10 burger ritirati, l’11° è gratis</p>'+clubBanner();
+ h+=HD+'<p class="sub">Ritiro da giovedì a domenica, 19:00–22:00 · scegli giorno e orario, poi i piatti</p><p class="note" style="margin:-6px 0 12px"><a href="#" onclick="S.st=null;go(\'status\');return false" style="color:var(--yl)">Hai già ordinato? Controlla il tuo ordine</a> · <a href="#" onclick="go(\'card\');return false" style="color:var(--yl)">🎟️ La tua tessera</a></p><p class="note" style="margin:-8px 0 12px">Ogni 10 burger ritirati, l’11° è gratis</p>'+clubBanner()+cookiePromoBanner();
  if(S.err)h+='<div class="alert">'+esc(S.err)+'</div>';
  if(LOAD!=="ok"){
   h+='<div class="card"><div class="cb">'+(LOAD==="loading"?'Carico le disponibilità…':LOAD==="nocfg"?'Gli ordini non sono ancora attivi.':'Non riesco a caricare le disponibilità.<br><br><button class="btn" onclick="retry()">Riprova</button>')+'</div></div>';
@@ -224,6 +227,7 @@ if(S.step==="pick"){
  var td2=isToday(S.d);
  h+=HD+'<h2>Riepilogo</h2><p class="sub" style="text-align:left;margin-top:0">Ritiro '+dl(S.d)+' alle '+(okAlloc()?curAlloc().pickup:SL[S.s])+'</p>';
  MENU.forEach(function(m){h+=cartSummary(S.cart,m)});
+ var cookiesPreview=promoCookiesForSelectedDate();if(cookiesPreview>0)h+='<div class="m"><div>🍪 Cookies in omaggio · '+cookiesPreview+' × 1 per burger</div><b>GRATIS</b></div>';
  if(disc()>0)h+='<div class="m"><div>🎁 Sconto applicato (tessera / Club)</div><b>−€'+eur(disc())+'</b></div>';if(S.card&&S.card.available>0&&burgersN()===0)h+='<div class="alert">🎁 Hai un burger gratis: aggiungi un burger o una combo per usarlo.</div>';h+=(td2?'<h2>Come vuoi pagare?</h2><label class="r"><input type="radio" name="pay" '+(S.pay!=="bonifico"?"checked":"")+' onchange="S.pay=\'contanti\'"> 💶 Contanti al ritiro</label><label class="r"><input type="radio" name="pay" '+(S.pay==="bonifico"?"checked":"")+' onchange="S.pay=\'bonifico\'"> 🏦 Bonifico istantaneo (dopo l’invio vedrai IBAN, importo e causale)</label>':'<div class="alert" style="margin-top:12px">🏦 Prenotazione anticipata: serve il pagamento con bonifico istantaneo. Dopo l’invio vedrai IBAN, importo e causale.</div>');
  h+=allocBox()+ALERT+'<h2>I tuoi dati</h2>'+(S.cerr?'<p class="warn">'+esc(S.cerr)+'</p>':'')+'<input type="text" id="nm" placeholder="Nome" value="'+esc(S.name)+'"><input type="tel" id="tl" onchange="sv();cardLookup()" placeholder="Telefono" value="'+esc(S.tel)+'"><input type="email" id="em" placeholder="Email (ti avvisiamo quando l’ordine è pronto)" required value="'+esc(S.email)+'"><textarea id="nt" rows="2" placeholder="Note: bibita per le combo, acqua nat/frizz, allergie…">'+esc(S.note)+'</textarea>';
  b.innerHTML='<div><button class="btn" onclick="go(\'pick\')">Indietro</button><button class="btn p" '+(S.busy||!NORMAL||!okAlloc()?"disabled":"")+' onclick="submit()">'+(S.busy?"Invio…":"Conferma · €"+eur(due()))+'</button></div>';
@@ -276,7 +280,7 @@ if(S.step==="pick"){
  b.innerHTML='<div><button class="btn" onclick="go(\'pick\')">Indietro</button></div>';
 }else{
  b.style.display="none";var r=S.res,bon=r.pay==="bonifico";
- h+='<div class="ok"><img src="'+CIRCLE+'" alt=""><h2>Ordine ricevuto, '+esc(S.name)+'!</h2><p class="sub">Codice <b>'+esc(r.code)+'</b><br>Ritiro '+dl(S.d)+' alle '+esc(r.pickup||SL[S.s])+'<br>Totale €'+eur(r.total)+(r.sconto?'<br>🎁 Sconto tessera −€'+eur(r.sconto):'')+'</p>'+(S.st&&S.st.ok&&S.st.stato==="Pronto"?'<div class="alert" style="font-size:16px"><b>Il tuo ordine è pronto! 🍗</b><br>Puoi passare a ritirarlo.</div>':'<p class="note">Tieni aperta questa pagina: qui ti avviseremo quando l’ordine è pronto. Salva il codice per controllarlo anche dopo.</p>');
+ h+='<div class="ok"><img src="'+CIRCLE+'" alt=""><h2>Ordine ricevuto, '+esc(S.name)+'!</h2><p class="sub">Codice <b>'+esc(r.code)+'</b><br>Ritiro '+dl(S.d)+' alle '+esc(r.pickup||SL[S.s])+'<br>Totale €'+eur(r.total)+(r.cookiesOmaggio?'<br>🍪 '+r.cookiesOmaggio+' cookies in omaggio':'')+(r.sconto?'<br>🎁 Sconto tessera −€'+eur(r.sconto):'')+'</p>'+(S.st&&S.st.ok&&S.st.stato==="Pronto"?'<div class="alert" style="font-size:16px"><b>Il tuo ordine è pronto! 🍗</b><br>Puoi passare a ritirarlo.</div>':'<p class="note">Tieni aperta questa pagina: qui ti avviseremo quando l’ordine è pronto. Salva il codice per controllarlo anche dopo.</p>');
  if(bon){h+='<div class="alert" style="text-align:left">🏦 <b>Bonifico istantaneo</b><br>Importo: <b>€'+eur(r.total)+'</b><br>IBAN: <b>'+esc(r.iban||IBAN)+'</b><br>Intestato a: <b>'+esc(r.intest||INTEST)+'</b><br>Causale: <b>Hermanos '+esc(r.code)+'</b></div><p><button class="btn p" id="cpi" onclick="copyIban()">Copia IBAN</button></p><p class="note">La prenotazione è valida dopo la ricezione del bonifico. Se vuoi, mandaci la ricevuta su Instagram.</p>'}
  else{h+='<div class="alert">💶 Paga €'+eur(r.total)+' in contanti al ritiro.</div>'}
  h+='<div class="alert" style="text-align:left">📍 <b>Dove ritirare</b><br>'+esc(r.indirizzo||ADDR)+'</div>';h+=((S.st&&S.st.ok&&["Annullato","Ritirato","Rimborsato"].indexOf(S.st.stato)>=0)?"":arrBox(!!(S.st&&S.st.ok&&S.st.canArrive)));h+='<p><a class="btn" style="display:inline-block;text-decoration:none" href="https://ig.me/m/'+IG+'" target="_blank" rel="noopener">Scrivici su Instagram</a></p><p><button class="btn p" onclick="reset()">Nuovo ordine</button></p></div>';
