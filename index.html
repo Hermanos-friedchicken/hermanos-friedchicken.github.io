@@ -106,7 +106,11 @@ function loadCounts(){
  if(!(window.google&&google.script&&google.script.run)&&API.indexOf("http")!==0){LOAD="nocfg";R();return}
  call("apiCounts").then(function(j){COUNTS=j.counts||{};NORMAL=j.ordiniNormali===true;LOAD="ok";if(S.step==="pick")R()}).catch(function(){if(LOAD!=="ok"){LOAD="err";R()}})}
 function retry(){LOAD="loading";R();loadCounts()}
-var S={pay:"contanti",email:"",note:"",ex:{},d:0,s:null,cart:{},vars:{},step:"pick",name:"",tel:"",busy:0,err:"",cerr:"",res:null,code:"",st:null};
+var LAST_ORDER_KEY="hermanos_last_order_v1";
+function readLastOrder(){try{var x=localStorage.getItem(LAST_ORDER_KEY);return x?JSON.parse(x):null}catch(e){return null}}
+function saveLastOrder(x){try{if(x&&x.code)localStorage.setItem(LAST_ORDER_KEY,JSON.stringify({code:String(x.code).toUpperCase(),date:x.date||"",pickup:x.pickup||"",total:x.total||0,savedAt:Date.now()}))}catch(e){}}
+var LAST_ORDER=readLastOrder();
+var S={pay:"contanti",email:"",note:"",ex:{},d:0,s:null,cart:{},vars:{},step:"pick",name:"",tel:"",busy:0,err:"",cerr:"",res:null,code:LAST_ORDER&&LAST_ORDER.code?LAST_ORDER.code:"",st:null};
 function getVar(m){if(!m.opts)return null;if(!S.vars[m.id]){S.vars[m.id]={};if(m.opts.size)S.vars[m.id].size="";if(m.opts.burger)S.vars[m.id].burger="Classic";if(m.opts.pollo)S.vars[m.id].pollo=m.opts.pollo[0];if(m.opts.bibita)S.vars[m.id].bibita=m.opts.bibita[0]}return S.vars[m.id]}
 function setVar(id,k,val){if(!S.vars[id])S.vars[id]={};S.vars[id][k]=val;R()}
 function unitPrice(m){var v=getVar(m),p=m.p;if((m.id===1||m.id===2)&&v&&v.size==="Big")p=10.5;if(m.id===7&&v&&v.size==="Big")p=6;if(m.id===16&&v&&v.burger==="Crispy")p+=3;if(m.id===19&&v&&v.burger==="Crispy")p+=2;return p}
@@ -134,7 +138,7 @@ function copyTxt(txt,id){var b=document.getElementById(id);function ok(){if(b)b.
 function copyIban(){copyTxt((S.res&&S.res.iban)||IBAN,"cpi")}
 function fmtD(s){var q=String(s).split("-");if(q.length<3)return s;var x=new Date(+q[0],+q[1]-1,+q[2]);return GL[x.getDay()]+" "+x.getDate()+" "+ML[x.getMonth()]}
 function stMsg(j){var s=j.stato;if(s==="Pronto")return ["Il tuo ordine è pronto! 🍗","Puoi passare a ritirarlo."];if(s==="Ritirato")return ["Ordine ritirato","Grazie e buon appetito!"];if(s==="Pagato")return ["Ordine confermato ✓","Pagamento ricevuto: ti aspettiamo per il ritiro."];if(s==="In attesa bonifico")return ["In attesa del bonifico","Appena lo riceviamo l’ordine viene confermato."];if(s==="Da pagare al ritiro")return ["Ordine ricevuto ✓","Ti aspettiamo per il ritiro: paghi in contanti."];if(s==="Annullato")return ["Ordine annullato","Per informazioni scrivici su Instagram."];return [s||"Ordine ricevuto","Per informazioni scrivici su Instagram."]}
-function checkStatus(){var el=document.getElementById("sc");if(el)S.code=el.value.trim().toUpperCase();if(!S.code)return;var code=S.code;S.arrErr=0;S.st="load";R();call("apiStatus",code).then(function(j){if(S.code===code){S.st=j;R()}}).catch(function(){if(S.code===code){S.st={ok:false,error:"NET"};R()}})}
+function checkStatus(){var el=document.getElementById("sc");if(el)S.code=el.value.trim().toUpperCase();if(!S.code)return;saveLastOrder({code:S.code});var code=S.code;S.arrErr=0;S.st="load";R();call("apiStatus",code).then(function(j){if(S.code===code){S.st=j;R()}}).catch(function(){if(S.code===code){S.st={ok:false,error:"NET"};R()}})}
 function units(){var n=0;MENU.forEach(function(m){var u=m.u!==undefined?m.u:(m.b?1:0);n+=(S.cart[m.id]||0)*u});return Math.max(1,n)}
 function allocC(d,si,N){var c=COUNTS[key(days[d])]||{_t:0};if(N>dayLeft(d))return {err:"day",left:dayLeft(d)};var parts=[],need=N;for(var i=si;i<SL.length&&need>0;i++){var f=CAP-(c[SL[i]]||0);if(f>0){var t=Math.min(f,need);parts.push([SL[i],t]);need-=t}}if(need>0)return {err:"room"};return {parts:parts,pickup:parts[parts.length-1][0]}}
 function curAlloc(){return S.s===null?null:allocC(S.d,S.s,units())}
@@ -159,14 +163,14 @@ function submit(){
  var body={date:key(days[S.d]),slot:SL[S.s],name:nm,tel:tl,email:S.email.trim(),note:S.note.trim(),pay:isToday(S.d)?S.pay:"bonifico",items:cartItems(S.cart)};
  call("apiOrder",JSON.stringify(body)).then(function(j){
   S.busy=0;
-  if(j&&j.ok){S.res=j;S.code=j.code;S.st=null;go("done");refreshArrivalStatus();loadCounts();return}
+  if(j&&j.ok){S.res=j;S.code=j.code;saveLastOrder({code:j.code,date:body.date,pickup:j.pickup||SL[S.s],total:j.total});S.st=null;go("done");refreshArrivalStatus();loadCounts();return}
   var m={STOCK_SHORT:"Prodotto esaurito o quantità non disponibile. Aggiorna il carrello.",ORDINI_SOSPESI:"Gli ordini normali non sono ancora disponibili.",EXTRA:"Controlla le quantità del doppio pollo.",VARIANTE:"Seleziona un'opzione valida dalle tendine.",SLOT_FULL:"Questa fascia si è appena esaurita: scegli un altro orario.",DAY_FULL:"Gli ordini per questo giorno sono esauriti.",PAST:"Questo orario non è più disponibile: scegli un altro orario.",CLOSED:"Quel giorno siamo chiusi.",NO_ROOM:"Non ci sono abbastanza posti a partire da quell’orario: scegli un orario più presto.",DAY_SHORT:"Per questo giorno non restano abbastanza posti per tutti i burger dell’ordine."};
   S.err=m[j&&j.error]||"Non è stato possibile inviare l’ordine. Riprova.";S.s=null;S.step="pick";window.scrollTo(0,0);loadCounts();R()
  }).catch(function(){S.busy=0;S.cerr="Connessione non riuscita: riprova tra poco.";R()})}
 function R(){
 var a=document.getElementById("app"),b=document.getElementById("bar"),h="",HD='<div class="hd"><img src="'+LOGO+'" alt="Hermanos Fried Chicken"></div>';b.style.display="block";
 if(S.step==="pick"){
- h+=HD+'<p class="sub">Ritiro da giovedì a domenica, 19:00–22:00 · scegli giorno e orario, poi i piatti</p><p class="note" style="margin:-6px 0 12px"><a href="#" onclick="S.st=null;go(\'status\');return false" style="color:var(--yl)">Hai già ordinato? Controlla il tuo ordine</a> · <a href="#" onclick="go(\'card\');return false" style="color:var(--yl)">🎟️ La tua tessera</a></p><p class="note" style="margin:-8px 0 12px">Ogni 10 burger ritirati, l’11° è gratis</p>';
+ h+=HD+'<p class="sub">Ritiro da giovedì a domenica, 19:00–22:00 · scegli giorno e orario, poi i piatti</p><p class="note" style="margin:-6px 0 12px"><a href="#" onclick="S.st=null;go(\'status\');return false" style="color:var(--yl)">Hai già ordinato? Controlla il tuo ordine</a> · <a href="#" onclick="go(\'card\');return false" style="color:var(--yl)">🎟️ La tua tessera</a></p>'+(S.code?'<p class="note" style="margin:-8px 0 12px">🔖 Il tuo ultimo codice ordine: <b>'+esc(S.code)+'</b> · <a href="#" onclick="S.st=null;go(\'status\');return false" style="color:var(--yl)">Controlla</a></p>':'')+'<p class="note" style="margin:-8px 0 12px">Ogni 10 burger ritirati, l’11° è gratis</p>';
  if(S.err)h+='<div class="alert">'+esc(S.err)+'</div>';
  if(LOAD!=="ok"){
   h+='<div class="card"><div class="cb">'+(LOAD==="loading"?'Carico le disponibilità…':LOAD==="nocfg"?'Gli ordini non sono ancora attivi.':'Non riesco a caricare le disponibilità.<br><br><button class="btn" onclick="retry()">Riprova</button>')+'</div></div>';
