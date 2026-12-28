@@ -81,7 +81,7 @@ var MENU=[
 {id:19,c:"Menù Combo",b:1,u:1,e:"🍔",i:P_COMBO,ct:1,n:"HERMANOS FULL",d:"1 burger (Classic o Crispy), 4 pezzi Chicken Tenders o 5 pezzi Chicken Wings, French Fries Regular, 1 bibita e 1 Cookie classico.",p:18.9,a:["glutine","uova","latte","senape","soia","sedano"],t:["sesamo"],opts:{burger:["Classic","Crispy"],pollo:["4 Chicken Tenders","5 Chicken Wings"],bibita:["Acqua","Coca-Cola","Fanta"]}}];
 var CATIMG={"Bibite":P_DRINKS};
 function eur(n){return n.toFixed(2).replace(".",",")}
-var API="",IG="hermanos.friedchicken",IBAN="{{IBAN}}",INTEST="{{INTEST}}";
+var API="https://script.google.com/macros/s/AKfycbyFbSLEA9fVRKamE6fMwQ0UZ8DaSoR2PMGn1T9DtAy4sC2gQiQCZ7lo0--fyNo4gFJfWw/exec",IG="hermanos.friedchicken",IBAN="{{IBAN}}",INTEST="{{INTEST}}";
 var ADDR="Via Sandro Pertini (sotto OVS KIDS)";
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var SL=[],CAP=8,DAYMAX=48;for(var h0=19;h0<22;h0++)for(var m0=0;m0<60;m0+=15)SL.push(h0+":"+(m0<10?"0":"")+m0);
