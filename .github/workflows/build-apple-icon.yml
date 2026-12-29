@@ -1,0 +1,33 @@
+name: Build iPhone home screen icon
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apple-touch-icon.svg"
+      - ".github/workflows/build-apple-icon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+      - name: Render 180px Apple touch icon
+        run: rsvg-convert -w 180 -h 180 apple-touch-icon.svg -o apple-touch-icon.png
+      - name: Commit PNG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple-touch-icon.png
+          git diff --cached --quiet || git commit -m "Generate iPhone home screen PNG icon"
+          git push
