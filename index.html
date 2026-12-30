@@ -170,6 +170,8 @@ function arrBox(show){if(S.arr===S.code||(S.st&&S.st.ok&&S.st.arrived))return '<
 function arrived(){if(S.arrBusy||!S.code)return;var code=S.code;S.arrBusy=1;S.arrErr=0;R();call("apiArrived",code).then(function(j){S.arrBusy=0;if(j&&j.ok)S.arr=code;else S.arrErr=1;R()}).catch(function(){S.arrBusy=0;S.arrErr=1;R()})}
 function normTel(t){var d=String(t||"").replace(/\D/g,"");if(d.indexOf("0039")===0)d=d.slice(4);else if(d.length>10&&d.indexOf("39")===0)d=d.slice(2);return d}
 async function enablePush(){
+ // Salva tutti i campi del checkout prima che R() ridisegni la pagina.
+ sv();
  var tel=document.getElementById("tl");if(tel)S.tel=tel.value.trim();
  var k=normTel(S.tel);if(k.length<8){alert("Inserisci prima il numero di telefono.");return}
  try{
