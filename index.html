@@ -64,6 +64,8 @@ label.r{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid v
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "b9da80cf-64d4-4f1b-a7c7-716b7d7dd3ea",
+      serviceWorkerPath: "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/" }
     });
   });
 </script>
@@ -166,6 +168,17 @@ function refreshArrivalStatus(){var code=S.code;if(!code)return;call("apiStatus"
 function arrBox(show){if(S.arr===S.code||(S.st&&S.st.ok&&S.st.arrived))return '<div class="alert">✓ Ci hai avvisato: stiamo arrivando con il tuo ordine.</div>';if(!show)return '<p><button class="btn p" disabled>📍 Sono arrivato</button></p><p class="note">Si attiva il giorno del ritiro, quando l’ordine è confermato.</p>';return '<p><button class="btn p" '+(S.arrBusy?"disabled":"")+' onclick="arrived()">📍 Sono arrivato</button></p><p class="note">Toccalo quando sei qui: ci arriva subito un avviso.</p>'+(S.arrErr?'<p class="warn">Non è partito: riprova.</p>':'')}
 function arrived(){if(S.arrBusy||!S.code)return;var code=S.code;S.arrBusy=1;S.arrErr=0;R();call("apiArrived",code).then(function(j){S.arrBusy=0;if(j&&j.ok)S.arr=code;else S.arrErr=1;R()}).catch(function(){S.arrBusy=0;S.arrErr=1;R()})}
 function normTel(t){var d=String(t||"").replace(/\D/g,"");if(d.indexOf("0039")===0)d=d.slice(4);else if(d.length>10&&d.indexOf("39")===0)d=d.slice(2);return d}
+async function enablePush(){
+ var tel=document.getElementById("tl");if(tel)S.tel=tel.value.trim();
+ var k=normTel(S.tel);if(k.length<8){alert("Inserisci prima il numero di telefono.");return}
+ try{
+  if(!window.OneSignal){alert("Servizio notifiche non ancora caricato. Riprova tra poco.");return}
+  await OneSignal.Notifications.requestPermission();
+  if(!OneSignal.Notifications.permission){alert("Notifiche non autorizzate. Puoi abilitarle dalle impostazioni dell'iPhone.");return}
+  await OneSignal.login("t"+k);
+  S.pushEnabled=true;R();alert("Notifiche HERMANOS attivate su questo dispositivo! 🍗");
+ }catch(e){console.error("OneSignal enablePush",e);alert("Non sono riuscito ad attivare le notifiche. Verifica di aver aggiunto HERMANOS alla schermata Home e riprova.");}
+}
 function burgersN(){var n=0;MENU.forEach(function(m){if(m.b)n+=S.cart[m.id]||0});return n}
 function disc(){return S.card&&S.card.available>0&&burgersN()>0?S.card.value:0}
 function due(){return Math.max(0,tot()-disc())}
@@ -211,7 +224,7 @@ if(S.step==="pick"){
  h+=HD+'<h2>Riepilogo</h2><p class="sub" style="text-align:left;margin-top:0">Ritiro '+dl(S.d)+' alle '+(okAlloc()?curAlloc().pickup:SL[S.s])+'</p>';
  MENU.forEach(function(m){h+=cartSummary(S.cart,m)});
  if(disc()>0)h+='<div class="m"><div>🎁 Burger gratis (tessera)</div><b>−€'+eur(disc())+'</b></div>';if(S.card&&S.card.available>0&&burgersN()===0)h+='<div class="alert">🎁 Hai un burger gratis: aggiungi un burger o una combo per usarlo.</div>';h+=(td2?'<h2>Come vuoi pagare?</h2><label class="r"><input type="radio" name="pay" '+(S.pay!=="bonifico"?"checked":"")+' onchange="S.pay=\'contanti\'"> 💶 Contanti al ritiro</label><label class="r"><input type="radio" name="pay" '+(S.pay==="bonifico"?"checked":"")+' onchange="S.pay=\'bonifico\'"> 🏦 Bonifico istantaneo (dopo l’invio vedrai IBAN, importo e causale)</label>':'<div class="alert" style="margin-top:12px">🏦 Prenotazione anticipata: serve il pagamento con bonifico istantaneo. Dopo l’invio vedrai IBAN, importo e causale.</div>');
- h+=allocBox()+ALERT+'<h2>I tuoi dati</h2>'+(S.cerr?'<p class="warn">'+esc(S.cerr)+'</p>':'')+'<input type="text" id="nm" placeholder="Nome" value="'+esc(S.name)+'"><input type="tel" id="tl" onchange="sv();cardLookup()" placeholder="Telefono" value="'+esc(S.tel)+'"><input type="email" id="em" placeholder="Email (ti avvisiamo quando l’ordine è pronto)" required value="'+esc(S.email)+'"><textarea id="nt" rows="2" placeholder="Note: bibita per le combo, acqua nat/frizz, allergie…">'+esc(S.note)+'</textarea>';
+ h+=allocBox()+ALERT+'<h2>I tuoi dati</h2>'+(S.cerr?'<p class="warn">'+esc(S.cerr)+'</p>':'')+'<input type="text" id="nm" placeholder="Nome" value="'+esc(S.name)+'"><input type="tel" id="tl" onchange="sv();cardLookup()" placeholder="Telefono" value="'+esc(S.tel)+'"><input type="email" id="em" placeholder="Email (ti avvisiamo quando l’ordine è pronto)" required value="'+esc(S.email)+'"><p class="note" style="text-align:left">🔔 Vuoi ricevere gli aggiornamenti anche sul telefono?<br><button class="btn" type="button" onclick="enablePush()">Attiva notifiche push</button></p><textarea id="nt" rows="2" placeholder="Note: bibita per le combo, acqua nat/frizz, allergie…">'+esc(S.note)+'</textarea>';
  b.innerHTML='<div><button class="btn" onclick="go(\'pick\')">Indietro</button><button class="btn p" '+(S.busy||!NORMAL||!okAlloc()?"disabled":"")+' onclick="submit()">'+(S.busy?"Invio…":"Conferma · €"+eur(due()))+'</button></div>';
 }else if(S.step==="card"){
  h+=HD+'<h2>La tua tessera 🎟️</h2><p class="sub" style="text-align:left;margin-top:0">Ogni 10 burger ritirati, l’11° è gratis. Inserisci il telefono che usi per ordinare.</p><input type="tel" id="ct" placeholder="Telefono" value="'+esc(S.ctel||"")+'"><p><button class="btn p" onclick="showCard()">Controlla</button></p>';
