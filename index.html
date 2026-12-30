@@ -67,6 +67,7 @@ label.r{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid v
       serviceWorkerPath: "OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/" }
     });
+    window.HERMANOS_ONESIGNAL = OneSignal;
   });
 </script>
 
@@ -172,10 +173,10 @@ async function enablePush(){
  var tel=document.getElementById("tl");if(tel)S.tel=tel.value.trim();
  var k=normTel(S.tel);if(k.length<8){alert("Inserisci prima il numero di telefono.");return}
  try{
-  if(!window.OneSignal){alert("Servizio notifiche non ancora caricato. Riprova tra poco.");return}
-  await OneSignal.Notifications.requestPermission();
-  if(!OneSignal.Notifications.permission){alert("Notifiche non autorizzate. Puoi abilitarle dalle impostazioni dell'iPhone.");return}
-  await OneSignal.login("t"+k);
+  var os=window.HERMANOS_ONESIGNAL;if(!os){alert("Servizio notifiche non ancora caricato. Riprova tra poco.");return}
+  await os.Notifications.requestPermission();
+  if(!os.Notifications.permission){alert("Notifiche non autorizzate. Puoi abilitarle dalle impostazioni dell'iPhone.");return}
+  await os.login("t"+k);
   S.pushEnabled=true;R();alert("Notifiche HERMANOS attivate su questo dispositivo! 🍗");
  }catch(e){console.error("OneSignal enablePush",e);alert("Non sono riuscito ad attivare le notifiche. Verifica di aver aggiunto HERMANOS alla schermata Home e riprova.");}
 }
