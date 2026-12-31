@@ -386,6 +386,26 @@ body::before,body::after{background-color:transparent!important}
 .w,#app{
  background:transparent!important;
 }
+
+/* FINAL HERMANOS DARK BACKGROUND — match the supplied app screenshot */
+:root{
+ --bg1:#090607;--bg2:#26090d;--card:#050303;--tx:#fff;--mut:#b9a9a9;
+ --ac:#e5262b;--acx:#fff;--yl:#ffc933;--pill:#2a1214;--line:#3a1d1f;--ok:#5fd18a;
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:light){
+ :root{--bg1:#090607;--bg2:#26090d;--card:#050303;--tx:#fff;--mut:#b9a9a9;
+ --ac:#e5262b;--acx:#fff;--yl:#ffc933;--pill:#2a1214;--line:#3a1d1f;--ok:#5fd18a;color-scheme:dark}
+}
+html,body{
+ background:#090607!important;
+ background-image:radial-gradient(ellipse at 50% 42%,#351018 0%,#19080c 52%,#090607 100%)!important;
+ background-attachment:fixed!important;
+ color:#fff!important;
+}
+body::before{background:#090607!important}
+.w{background:transparent!important}
+
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
