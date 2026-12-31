@@ -58,6 +58,35 @@ label.r{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid v
 .dish.sm{padding:8px 12px;gap:10px;margin-bottom:8px}.dish.sm .ic{width:44px;height:44px;font-size:22px}.dish.sm .ds{margin:0 0 4px}.dish.sm .ph{width:52px;height:52px}.dots{font-size:28px;letter-spacing:6px;color:var(--yl);margin:10px 0}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
 .ok{text-align:center}.ok img{width:140px;height:140px;border-radius:50%}
+
+/* HERMANOS BRAND REFRESH · cream / red / gold */
+:root{--bg1:#190809;--bg2:#3b0d12;--card:#fff8ef;--tx:#2a1716;--mut:#806b66;--ac:#c91f2b;--acx:#fff8ef;--yl:#e8b52f;--pill:#f5e6d8;--line:#e4c9b8;--ok:#238653;color-scheme:light}
+body{background:radial-gradient(ellipse at top,#5b1118 0%,#21090c 68%,#130608 100%) fixed;color:var(--tx)}
+.hd{background:#c91f2b;border:3px solid #e8b52f;box-shadow:0 7px 22px #0005}
+.sub,.note{color:#d8c5bb}
+.card,.dish,.m,label.r{background:var(--card);color:var(--tx);border:1.5px solid var(--line);box-shadow:0 5px 16px #0002}
+.ch{background:#c91f2b;color:#fff8ef;letter-spacing:.04em;text-transform:uppercase}
+.ch.y{background:#e8b52f;color:#281609}
+h2{color:#fff3e4;font-weight:850;letter-spacing:-.02em}
+h3{color:#f2c65a;font-weight:900;letter-spacing:.12em}
+.btn{background:#e8b52f;color:#281609;border:1px solid #c99418;box-shadow:0 3px 0 #9c6d0c;font-weight:800}
+.btn.p,.add{background:#c91f2b;color:#fff8ef;box-shadow:0 3px 0 #83121b}
+.s{background:#fff8ef;color:#351a1b;border:1.5px solid #e4c9b8}
+.s.on{background:#c91f2b;color:#fff8ef;border-color:#e8b52f}
+.q button,.chip{background:#f5e6d8;color:#351a1b;border-color:#e4c9b8}
+.chip.on{background:#e8b52f;color:#281609;border-color:#c99418}
+.dish{border-radius:18px;border-width:1.5px}
+.dish .inf>b{font-size:15px;font-weight:900;letter-spacing:.01em}
+.al span{background:#f5e6d8;color:#715b56}
+.bar{background:#fff8ef;color:#2a1716;border-top:3px solid #e8b52f;box-shadow:0 -8px 24px #0003}
+.bar .mut{color:#806b66}
+input[type=text],input[type=tel],input[type=email],textarea{background:#fffdf9;color:#2a1716;border:1.5px solid #dfc2af}
+.alert{background:#fff1dc;color:#38231c;border:1.5px solid #e8b52f}
+.ok h2{color:#fff3e4}
+.badge-promo{display:inline-flex;align-items:center;gap:5px;margin:5px 0 2px;padding:5px 9px;border-radius:999px;font-size:10px;line-height:1;font-weight:950;letter-spacing:.045em;text-transform:uppercase;border:1px solid #e8b52f;background:#c91f2b;color:#fff8ef;box-shadow:0 2px 0 #8e151e}
+.badge-promo.favorite{background:#fff0d6;color:#9b1d27;border-color:#d7a52a;box-shadow:none}
+.badge-promo.loved{background:#e8b52f;color:#321b0d;border-color:#c58d12;box-shadow:none}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg1:#190809;--bg2:#3b0d12;--card:#fff8ef;--tx:#2a1716;--mut:#806b66;--ac:#c91f2b;--acx:#fff8ef;--yl:#e8b52f;--pill:#f5e6d8;--line:#e4c9b8;--ok:#238653}}
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -200,6 +229,7 @@ function submit(){
   var m={STOCK_SHORT:"Prodotto esaurito o quantità non disponibile. Aggiorna il carrello.",ORDINI_SOSPESI:"Gli ordini normali non sono ancora disponibili.",EXTRA:"Controlla le quantità del doppio pollo.",VARIANTE:"Seleziona un'opzione valida dalle tendine.",SLOT_FULL:"Questa fascia si è appena esaurita: scegli un altro orario.",DAY_FULL:"Gli ordini per questo giorno sono esauriti.",PAST:"Questo orario non è più disponibile: scegli un altro orario.",CLOSED:"Quel giorno siamo chiusi.",NO_ROOM:"Non ci sono abbastanza posti a partire da quell’orario: scegli un orario più presto.",DAY_SHORT:"Per questo giorno non restano abbastanza posti per tutti i burger dell’ordine."};
   S.err=m[j&&j.error]||"Non è stato possibile inviare l’ordine. Riprova.";S.s=null;S.step="pick";window.scrollTo(0,0);loadCounts();R()
  }).catch(function(){S.busy=0;S.cerr="Connessione non riuscita: riprova tra poco.";R()})}
+function promoBadge(id){if(id===1)return '<div class="badge-promo">★ Più venduto</div>';if(id===4)return '<div class="badge-promo favorite">♥ Il preferito</div>';if(id===6)return '<div class="badge-promo loved">♥ Il più amato</div>';return ''}
 function R(){
 var a=document.getElementById("app"),b=document.getElementById("bar"),h="",HD='<div class="hd"><img src="'+LOGO+'" alt="Hermanos Fried Chicken"></div>';b.style.display="block";
 if(S.step==="pick"){
@@ -218,7 +248,7 @@ if(S.step==="pick"){
   h+='<div class="g">';SL.forEach(function(s,i){var full=booked(S.d,i)>=CAP;h+='<button class="s'+(S.s===i?" on":"")+'" '+(full||past(S.d,i)?"disabled":"")+' onclick="slot('+i+')">'+s+(full?'<small>esaurito</small>':'')+'</button>'});h+='</div>';
   h+='<p class="note" style="margin:6px 0 0">Ogni fascia da 15 minuti prepara al massimo 8 burger.</p><h2>Menu</h2>'+ALERT+'<div class="mut" style="font-size:12px;margin-bottom:8px">Tocca un allergene per evidenziare i piatti che lo contengono</div><div class="f">';
   Object.keys(AL).forEach(function(k){h+='<button class="chip'+(S.ex[k]?' on':'')+'" onclick="togg(\''+k+'\')">'+AL[k][0]+' '+AL[k][1]+'</button>'});h+='</div>';
-  ["Starter","Burger","Menù Combo","Bibite"].forEach(function(c){h+='<h3>'+c+'</h3>'+(CATIMG[c]?'<img class="cat" src="'+CATIMG[c]+'" alt="'+c+'">':'');var sh=0;MENU.filter(function(m){return m.c===c}).forEach(function(m){if(m.s&&!sh){sh=1;h+='<h3 style="font-size:12px;margin-top:10px">Salse · €0,50 l’una</h3>'}var bad=m.a.some(function(k){return S.ex[k]}),trb=(m.t||[]).some(function(k){return S.ex[k]}),n=S.cart[m.id]||0,ps=productSold(S.d,m.id),ca=canAdd(S.d,S.cart,m.id);h+='<div class="dish'+(m.id===19?' full':'')+(bad||trb?' bad':'')+(m.s?' sm':'')+'">'+(m.i?'<img class="ph'+(m.id===19?' full-img':m.ct?' c':'')+'" src="'+m.i+'" alt="'+m.n+'">':'<div class="ic">'+m.e+'</div>')+'<div class="inf"><b>'+m.n+'</b>'+(ps?'<div class="warn">SOLD OUT</div>':'')+'<div class="ds">'+m.d+'</div><div class="al">'+(m.a.length?m.a.map(function(k){return '<span class="'+(S.ex[k]?'hit':'')+'">'+AL[k][0]+' '+AL[k][1]+'</span>'}).join(''):'<span>Senza allergeni dichiarati</span>')+'</div>'+(m.t&&m.t.length?'<div class="ds" style="margin:6px 0 0;font-size:11px">Possibili tracce: '+m.t.map(function(k){return AL[k][1]}).join(', ')+'</div>':'')+(bad?'<div class="warn">⚠ Contiene un allergene selezionato</div>':trb?'<div class="warn">⚠ Possibili tracce di un allergene selezionato</div>':'')+varBox(m)+doubleBox(m,S.cart,false)+'</div><div class="pr">€'+eur(unitPrice(m))+(n?'<div class="q"><button onclick="add('+m.id+',-1)">−</button><b>'+n+'</b><button onclick="add('+m.id+',1)"'+(ca?'':' disabled')+'>+</button></div>':'<button class="add" onclick="add('+m.id+',1)"'+(ca?'':' disabled')+'>+</button>')+'</div></div>'})});
+  ["Starter","Burger","Menù Combo","Bibite"].forEach(function(c){h+='<h3>'+c+'</h3>'+(CATIMG[c]?'<img class="cat" src="'+CATIMG[c]+'" alt="'+c+'">':'');var sh=0;MENU.filter(function(m){return m.c===c}).forEach(function(m){if(m.s&&!sh){sh=1;h+='<h3 style="font-size:12px;margin-top:10px">Salse · €0,50 l’una</h3>'}var bad=m.a.some(function(k){return S.ex[k]}),trb=(m.t||[]).some(function(k){return S.ex[k]}),n=S.cart[m.id]||0,ps=productSold(S.d,m.id),ca=canAdd(S.d,S.cart,m.id);h+='<div class="dish'+(m.id===19?' full':'')+(bad||trb?' bad':'')+(m.s?' sm':'')+'">'+(m.i?'<img class="ph'+(m.id===19?' full-img':m.ct?' c':'')+'" src="'+m.i+'" alt="'+m.n+'">':'<div class="ic">'+m.e+'</div>')+'<div class="inf"><b>'+m.n+'</b>'+promoBadge(m.id)+(ps?'<div class="warn">SOLD OUT</div>':'')+'<div class="ds">'+m.d+'</div><div class="al">'+(m.a.length?m.a.map(function(k){return '<span class="'+(S.ex[k]?'hit':'')+'">'+AL[k][0]+' '+AL[k][1]+'</span>'}).join(''):'<span>Senza allergeni dichiarati</span>')+'</div>'+(m.t&&m.t.length?'<div class="ds" style="margin:6px 0 0;font-size:11px">Possibili tracce: '+m.t.map(function(k){return AL[k][1]}).join(', ')+'</div>':'')+(bad?'<div class="warn">⚠ Contiene un allergene selezionato</div>':trb?'<div class="warn">⚠ Possibili tracce di un allergene selezionato</div>':'')+varBox(m)+doubleBox(m,S.cart,false)+'</div><div class="pr">€'+eur(unitPrice(m))+(n?'<div class="q"><button onclick="add('+m.id+',-1)">−</button><b>'+n+'</b><button onclick="add('+m.id+',1)"'+(ca?'':' disabled')+'>+</button></div>':'<button class="add" onclick="add('+m.id+',1)"'+(ca?'':' disabled')+'>+</button>')+'</div></div>'})});
  }
  var ok=NORMAL&&!sold&&S.s!==null&&qty()>0&&okAlloc();
  b.innerHTML='<div><div><b>€'+eur(due())+'</b><div class="mut" style="font-size:12px">'+whenLbl()+'</div></div><button class="btn p" '+(ok?"":"disabled")+' onclick="go(\'checkout\')">Continua</button></div>';
