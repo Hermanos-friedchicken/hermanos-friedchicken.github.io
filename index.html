@@ -135,6 +135,84 @@ input[type=text],input[type=tel],input[type=email],textarea{background:#fffaf1;c
 .cat{border:3px solid #fff4df;box-shadow:0 0 0 3px #b91620;border-radius:16px}
 #app:after{content:"";display:block;height:18px;margin:14px -12px 0;background-color:#fff4df;background-image:linear-gradient(45deg,#b91620 25%,transparent 25%,transparent 75%,#b91620 75%),linear-gradient(45deg,#b91620 25%,transparent 25%,transparent 75%,#b91620 75%);background-position:0 0,9px 9px;background-size:18px 18px;border-top:3px solid #b91620;border-bottom:3px solid #b91620}
 @media(max-width:370px){.dish{grid-template-columns:104px minmax(0,1fr);gap:4px 8px}.dish .ph,.dish .ic{height:112px}.dish .inf>b{font-size:15px}.dish .ds{font-size:11px}}
+
+/* HERMANOS MENU CARD LAYOUT v2 — explicit selector override */
+#app .dish:not(.sm):not(.full){
+ display:grid!important;
+ grid-template-columns: minmax(0, 40%) minmax(0, 1fr)!important;
+ grid-template-rows: minmax(0,1fr)!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ gap:0 12px!important;
+ position:relative!important;
+ min-height:150px!important;
+ padding:7px!important;
+ margin:0 0 11px!important;
+ overflow:hidden!important;
+ background:#fff3df!important;
+ color:#35100f!important;
+ border:3px solid #fff!important;
+ border-radius:20px!important;
+ box-shadow:0 0 0 3px #b91620,0 6px 16px #0007!important;
+}
+#app .dish:not(.sm):not(.full) > .ph,
+#app .dish:not(.sm):not(.full) > .ic{
+ grid-column:1!important;grid-row:1!important;
+ width:100%!important;height:134px!important;min-width:0!important;
+ border-radius:13px!important;object-fit:cover!important;align-self:stretch!important;
+}
+#app .dish:not(.sm):not(.full) > .inf{
+ grid-column:2!important;grid-row:1!important;
+ min-width:0!important;width:100%!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:flex-start!important;
+ align-self:stretch!important;padding:5px 5px 35px 0!important;
+}
+#app .dish:not(.sm):not(.full) > .inf > b{
+ display:block!important;width:100%!important;
+ color:#651016!important;font-size:clamp(16px,4.7vw,23px)!important;
+ font-weight:1000!important;line-height:1.02!important;
+ letter-spacing:-.45px!important;text-transform:uppercase!important;
+}
+#app .dish:not(.sm):not(.full) .badge-promo{
+ display:inline-flex!important;align-items:center!important;
+ margin:7px 0 2px!important;padding:6px 10px!important;
+ border:2px solid #e8b52f!important;border-radius:8px 13px 8px 13px!important;
+ background:#b91620!important;color:#fff4df!important;
+ font-size:clamp(10px,2.8vw,14px)!important;font-weight:1000!important;
+ line-height:1.05!important;text-transform:uppercase!important;
+ box-shadow:0 3px 0 #7c0d15!important;
+}
+#app .dish:not(.sm):not(.full) .badge-promo.favorite{background:#b91620!important;color:#fff4df!important}
+#app .dish:not(.sm):not(.full) .badge-promo.loved{background:#e8b52f!important;color:#45100e!important;border-color:#b91620!important}
+#app .dish:not(.sm):not(.full) .ds{
+ color:#4b2922!important;font-size:12px!important;line-height:1.22!important;
+ margin:5px 0 0!important;
+}
+#app .dish:not(.sm):not(.full) .al{display:none!important}
+#app .dish:not(.sm):not(.full) > .pr{
+ position:absolute!important;right:10px!important;bottom:9px!important;
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:9px!important;color:#a5121b!important;font-size:21px!important;
+ font-weight:1000!important;margin:0!important;z-index:2!important;
+}
+#app .dish:not(.sm):not(.full) > .pr .add{
+ width:30px!important;height:30px!important;min-width:30px!important;
+ padding:0!important;border-radius:50%!important;background:#b91620!important;
+ color:#fff4df!important;border:1px solid #e8b52f!important;font-size:20px!important;
+}
+#app .dish:not(.sm):not(.full) > .pr .q{display:flex!important;align-items:center!important;gap:5px!important}
+#app .dish:not(.sm):not(.full) > .pr .q button{
+ width:25px!important;height:25px!important;padding:0!important;
+ border-radius:50%!important;background:#f0dfc8!important;color:#35100f!important;
+}
+#app .dish.full{display:grid!important}
+@media(max-width:380px){
+ #app .dish:not(.sm):not(.full){grid-template-columns:38% minmax(0,1fr)!important;min-height:140px!important;gap:0 8px!important}
+ #app .dish:not(.sm):not(.full) > .ph,#app .dish:not(.sm):not(.full) > .ic{height:124px!important}
+ #app .dish:not(.sm):not(.full) > .inf > b{font-size:clamp(15px,4.3vw,19px)!important}
+ #app .dish:not(.sm):not(.full) .ds{font-size:11px!important}
+}
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
