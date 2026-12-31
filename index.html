@@ -298,6 +298,80 @@ input[type=text],input[type=tel],input[type=email],textarea{background:#fffaf1;c
  #app .dish.full > .inf > b{font-size:clamp(17px,4.8vw,21px)!important}
  #app .dish.full > .inf .ds{font-size:11px!important}
 }
+
+/* HERMANOS GLOBAL VISUAL SYSTEM — all app sections */
+:root{
+ --bg1:#a90f1c!important;--bg2:#650b14!important;
+ --card:#fff2dc!important;--tx:#35100f!important;
+ --mut:#694039!important;--ac:#b91620!important;
+ --acx:#fff4df!important;--yl:#e8b52f!important;
+ --pill:#f5e4cc!important;--line:#e6c9aa!important;
+ color-scheme:light!important;
+}
+html,body{
+ background:#a90f1c!important;
+ color:#fff2dc!important;
+}
+body{
+ background:radial-gradient(ellipse at 50% 0%,#d32631 0%,#a90f1c 48%,#650b14 100%) fixed!important;
+}
+.w{background:transparent!important}
+#app{color:#35100f}
+#app h1,#app h2,#app h3{
+ font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif!important;
+ font-style:italic!important;font-weight:1000!important;
+ letter-spacing:.015em!important;text-transform:uppercase!important;
+}
+#app h2{color:#fff2dc!important;text-shadow:0 2px 0 #650b14}
+#app h3{color:#ffcf48!important}
+#app .card,#app .dish,#app .m,#app label.r,
+#app .alert,#app .chip,#app .s,
+#app input[type=text],#app input[type=tel],#app input[type=email],
+#app textarea,#app select{
+ background-color:#fff2dc!important;
+ color:#35100f!important;
+ border-color:#e6c9aa!important;
+}
+#app .card{border:3px solid #fff2dc!important;box-shadow:0 0 0 3px #7d0b15,0 7px 18px #3b000088!important}
+#app .card .ch{background:#b91620!important;color:#fff2dc!important}
+#app .card .ch.y{background:#e8b52f!important;color:#35100f!important}
+#app .card .cb{background:#fff2dc!important;color:#35100f!important}
+#app .dish{
+ background:#fff2dc!important;color:#35100f!important;
+ border:3px solid #fff!important;
+ box-shadow:0 0 0 3px #7d0b15,0 6px 16px #3b000066!important;
+}
+#app .dish .inf>b{
+ font-family:Impact,"Arial Narrow","Roboto Condensed",sans-serif!important;
+ font-style:italic!important;font-weight:1000!important;
+ text-transform:uppercase!important;letter-spacing:-.01em!important;
+ color:#651016!important;
+}
+#app .dish .ds,#app .dish .mut{color:#4b2922!important}
+#app .dish .ph,#app .dish .ic,#app .cat{
+ background-color:#fff2dc!important;
+}
+#app .cat{border-color:#fff2dc!important}
+#app .dish select,#app .hermanos-select{
+ background:#fff8eb!important;color:#45100e!important;
+ border:2px solid #b91620!important;
+}
+#app .btn,#app button.add{
+ background:#b91620!important;color:#fff4df!important;
+ border:2px solid #e8b52f!important;
+ box-shadow:0 3px 0 #720b13!important;
+}
+#app .btn:not(.p){background:#e8b52f!important;color:#35100f!important}
+#app .bar{
+ background:#fff2dc!important;color:#35100f!important;
+ border-top:4px solid #e8b52f!important;
+}
+#app .bar .mut,#app .mut,#app .note{color:#694039!important}
+#app .strip .d{color:#fff2dc!important}
+#app .strip .d.on{background:#fff2dc!important;color:#a90f1c!important;border:2px solid #e8b52f!important}
+#app .badge-promo{font-family:Impact,"Arial Narrow",sans-serif!important;font-style:italic!important}
+#app .alert{border:2px solid #e8b52f!important}
+#app .ok h2{color:#fff2dc!important}
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
