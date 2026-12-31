@@ -374,6 +374,18 @@ body::before{background:#dfc99b!important}
 #app .badge-promo{font-family:Impact,"Arial Narrow",sans-serif!important;font-style:italic!important}
 #app .alert{border:2px solid #e8b52f!important}
 #app .ok h2{color:#fff2dc!important}
+
+/* FINAL BACKGROUND OVERRIDE: aged cream across full viewport */
+html,body{
+ background-color:#dfc99b!important;
+ background-image:radial-gradient(ellipse at 50% 0%,#f0dfb8 0%,#dfc99b 55%,#c5aa78 100%)!important;
+ background-attachment:fixed!important;
+}
+body{min-height:100vh!important}
+body::before,body::after{background-color:transparent!important}
+.w,#app{
+ background:transparent!important;
+}
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
