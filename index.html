@@ -345,6 +345,17 @@ body::before{background:#090607!important}
 #app .alert{border:1.5px solid #ffc933!important}
 #app .ok h2{color:#fff7f2!important}
 
+
+/* HERMANOS SLOT SELECTED STATE */
+#app .g > button.s.on{
+  background:#a81725!important;
+  color:#fff8ec!important;
+  border:2px solid #e8b52f!important;
+  box-shadow:0 0 0 2px rgba(232,181,47,.18),0 3px 8px rgba(0,0,0,.16)!important;
+  transform:translateY(-1px);
+}
+#app .g > button.s.on small{color:#fff8ec!important}
+#app .g > button.s:focus-visible{outline:2px solid #e8b52f;outline-offset:2px}
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
