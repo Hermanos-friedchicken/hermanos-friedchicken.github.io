@@ -356,6 +356,21 @@ body::before{background:#090607!important}
 }
 #app .g > button.s.on small{color:#fff8ec!important}
 #app .g > button.s:focus-visible{outline:2px solid #e8b52f;outline-offset:2px}
+
+/* HERMANOS — sauce cards and portion prompt */
+#app .dish.sm{
+  background:#fff4df!important;
+  color:#35100f!important;
+  border:3px solid #fff!important;
+  box-shadow:0 0 0 3px #b91620,0 5px 14px #0006!important;
+}
+#app .dish.sm .inf>b{color:#651016!important}
+#app .dish.sm .ds{color:#4b2922!important}
+#app .dish.sm .pr{color:#a5121b!important}
+#app .dish .inf .ds[style*="border:2px solid"] > div:first-child{
+  color:#651016!important;
+}
+
 </style><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -551,17 +566,3 @@ if(S.step==="pick"){
 a.innerHTML=h+'<p class="note" style="opacity:.5">v12-club</p>'}
 R();loadCounts();setInterval(function(){if(S.step==="pick"&&LOAD==="ok")loadCounts();if((S.step==="done"||S.step==="status"||S.step==="clubok")&&S.code&&S.st!=="load"){refreshArrivalStatus()}},20000);
 </script></body></html>
-
-/* HERMANOS SAUCES + PORTION LABEL POLISH */
-#app .dish.sm{
-  background:#fff4df!important;
-  color:#35100f!important;
-  border:3px solid #fff!important;
-  box-shadow:0 0 0 3px #b91620,0 5px 14px #0006!important;
-}
-#app .dish.sm .inf>b{color:#651016!important}
-#app .dish.sm .ds{color:#4b2922!important}
-#app .dish.sm .pr{color:#a5121b!important}
-#app .dish .inf .ds[style*="border:2px solid"] > div:first-child{
-  color:#651016!important;
-}
